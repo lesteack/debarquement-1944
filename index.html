@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Été 1944 : l’offensive finale contre l’Allemagne</title>
+<style>:root{--bg:#efe6d2;--ink:#2b2a22;--card:#f8f2e3;--acc:#7a2e1d;--mut:#6b6650;--land:#d8cdb0;--axis:#8a8a70;--sov:#b5483a;--ally:#3f6b8f;--sea:#cfd8d0;--line:#b9ae8f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1f17;--ink:#ece5cf;--card:#2a2c21;--acc:#e08a6a;--mut:#a9a48b;--land:#3b3d2e;--axis:#6e6f55;--sov:#c4594a;--ally:#6aa0cc;--sea:#232a25;--line:#4d4f3b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1d1f17;--ink:#ece5cf;--card:#2a2c21;--acc:#e08a6a;--mut:#a9a48b;--land:#3b3d2e;--axis:#6e6f55;--sov:#c4594a;--ally:#6aa0cc;--sea:#232a25;--line:#4d4f3b;color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:var(--sea);color:var(--ink);font:16px/1.5 Georgia,"Times New Roman",serif;overflow:hidden}
+#stage{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);bottom:calc(78px + env(safe-area-inset-bottom,0px));background:var(--sea);overflow:hidden}
+#map,#zoom{position:absolute;inset:0;width:100%;height:100%}
+#card{position:absolute;left:14px;top:14px;z-index:5;width:min(390px,44vw);max-height:calc(100% - 28px);overflow:auto;box-sizing:border-box;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--acc);border-radius:4px;padding:14px 16px;box-shadow:0 6px 24px rgba(0,0,0,.3);transition:opacity .25s,transform .25s}
+#card.sw{opacity:0;transform:translateY(8px)}
+#date{position:absolute;right:16px;top:10px;z-index:4;font:700 34px/1 ui-monospace,Menlo,monospace;color:var(--acc);text-shadow:0 0 6px var(--sea)}
+.leg{position:absolute;right:16px;top:56px;z-index:4;font:11px/1.5 ui-monospace,Menlo,monospace;background:var(--card);padding:4px 7px;border:1px solid var(--line);border-radius:3px}
+.leg i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
+#cap{position:absolute;right:16px;bottom:12px;z-index:4;max-width:min(520px,48vw);font-size:14px;background:var(--card);border:1px solid var(--line);padding:6px 10px;border-radius:3px}
+.part{font:700 12px ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+h2{margin:4px 0 10px;font-size:23px;line-height:1.2}
+.card ul{margin:0;padding-left:18px}.card li{margin:5px 0}
+.big{display:flex;gap:18px;margin:10px 0;flex-wrap:wrap}.big div{font:700 30px/1 ui-monospace,Menlo,monospace}.big small{display:block;font:12px Georgia,serif;color:var(--mut);margin-top:3px}
+.q{font-style:italic;border-left:3px solid var(--line);padding-left:10px;color:var(--mut)}
+button.doc{font:700 11px ui-monospace,Menlo,monospace;border:1px solid var(--acc);background:transparent;color:var(--acc);border-radius:10px;padding:1px 7px;cursor:pointer;margin-left:3px;vertical-align:1px}
+button.doc:hover{background:var(--acc);color:var(--bg)}
+
+.card .big div{font-size:28px}
+.g{border-bottom:2px dotted var(--acc);cursor:help}
+#pop{position:fixed;left:14px;right:14px;max-width:620px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:40;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:4px;font-size:14px;display:none}
+#pop.show{display:block}
+#bar{position:fixed;left:0;right:0;bottom:0;height:calc(78px + env(safe-area-inset-bottom,0px));padding:6px 14px env(safe-area-inset-bottom,0px);box-sizing:border-box;background:var(--card);border-top:2px solid var(--line);display:flex;align-items:center;gap:10px;z-index:10}
+#bar .mid{flex:1;min-width:0}
+#rg{width:100%;margin:0;accent-color:var(--acc);cursor:pointer}
+#ticks{display:flex;justify-content:space-between;padding:0 8px;font:11px ui-monospace,Menlo,monospace;color:var(--mut)}
+#ticks span{position:relative;width:0;height:14px;cursor:pointer;white-space:nowrap}
+#ticks span i{position:absolute;left:0;transform:translateX(-50%);font-style:normal}
+#ticks span.on{color:var(--acc);font-weight:700}
+.nb,#chrono{font:700 15px ui-monospace,Menlo,monospace;background:transparent;border:1px solid var(--acc);color:var(--acc);border-radius:4px;padding:6px 10px;cursor:pointer}
+.nb:hover,#chrono:hover{background:var(--acc);color:var(--bg)}
+#chrono.warn{background:#a32;color:#fff;border-color:#a32}
+/* carte */
+[data-from]{opacity:0;transition:opacity .9s}[data-from].on{opacity:1}
+.arr{fill:none;stroke-width:5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.8s ease,opacity .5s}
+.arr.on{stroke-dashoffset:0}
+#sov{transition:transform 2.2s ease}
+#bh{transition:transform 2s ease;transform-origin:147px 232px}
+#fr{transition:fill 1.5s}
+svg text{font:10px ui-monospace,Menlo,monospace;fill:var(--ink)}
+#map{transition:transform 1.4s ease,opacity .9s;transform-origin:38.6% 55%}
+#map.zin{transform:scale(4);opacity:0}
+#zoom{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;transition:opacity .9s}
+#zoom.on{opacity:1;transition-delay:.6s}
+.mk{opacity:0;transition:opacity .6s}
+#zoom.on .mk{opacity:1}
+#zoom.on .m1{transition-delay:1.4s}#zoom.on .m2{transition-delay:2s}#zoom.on .m3{transition-delay:2.6s}#zoom.on .m4{transition-delay:3.2s}#zoom.on .m5{transition-delay:3.8s}
+@keyframes sail{0%{transform:translate(0,0);opacity:0}12%{opacity:1}85%{opacity:1}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
+.ship{animation:sail 7s linear infinite}
+.plane{animation:sail 9s linear infinite}
+@keyframes ring{0%{transform:scale(1);opacity:.8}100%{transform:scale(3.2);opacity:0}}
+.ring{transform-box:fill-box;transform-origin:center;animation:ring 2s ease-out infinite}
+@keyframes flow{to{stroke-dashoffset:-.28}}
+.flow{fill:none;stroke:var(--ally);stroke-width:3;stroke-dasharray:.07 .07;animation:flow 2.5s linear infinite}
+@keyframes blink{50%{opacity:.15}}
+.dp{animation:blink 1.4s infinite}
+#zoom text{font-size:10px}
+.leg.hid{visibility:hidden}
+
+@media (max-width:800px){#card{top:auto;bottom:8px;left:8px;right:8px;width:auto;max-height:46%}#cap{display:none}#date{font-size:24px}.leg{display:none}#ticks span:not(.on) i{display:none}#chrono{padding:6px}}
+</style></head><body>
+<div id="stage">
+<svg id="map" viewBox="-170 0 770 430" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Carte simplifiée de l’Europe en 1944"></svg>
+<svg id="zoom" viewBox="0 0 600 430" preserveAspectRatio="xMidYMid slice" role="img" aria-label="La Manche le 6 juin 1944">
+<rect width="600" height="430" fill="var(--sea)"/>
+<path d="M0,0 L600,0 L600,62 Q520,92 430,80 Q330,98 250,92 Q150,112 80,98 Q30,92 0,108Z" fill="var(--land)" stroke="var(--line)" stroke-width="2"/>
+<path d="M0,430 L0,350 L50,345 Q75,255 120,232 Q165,240 175,290 L215,300 Q250,312 290,303 Q330,296 365,296 Q420,290 470,288 Q520,282 555,262 L600,255 L600,430Z" fill="var(--axis)" fill-opacity=".6" stroke="var(--line)" stroke-width="2"/>
+<text x="16" y="40" style="font-size:14px;font-weight:700">ANGLETERRE</text>
+<text x="230" y="195" style="font-size:20px;font-style:italic;opacity:.45">La Manche</text>
+<text x="16" y="400" style="font-size:14px;font-weight:700">NORMANDIE</text>
+<text x="400" y="352">Caen</text><circle cx="410" cy="340" r="3" fill="var(--ink)"/><text x="520" y="248">Le Havre</text>
+<g id="zs"></g>
+<g id="zb"></g>
+<text x="62" y="288" style="font-size:9px">parachutistes</text><text x="440" y="330" style="font-size:9px">parachutistes</text>
+</svg>
+<div id="date"></div>
+<div class="leg"><i style="background:var(--axis)"></i>Axe <i style="background:var(--ally)"></i>Alliés occ. <i style="background:var(--sov)"></i>URSS</div>
+<div id="cap"></div>
+<div id="card" class="card"></div>
+</div>
+<div id="bar"><button class="nb" id="pv" aria-label="Précédent">◀</button><div class="mid"><input type="range" id="rg" min="0" max="8" step="1" value="0" aria-label="Curseur temporel"><div id="ticks"></div></div><button class="nb" id="nx" aria-label="Suivant">▶</button><button id="chrono" title="Clic : démarrer / pause. Double-clic : remettre à 10:00">⏱ 10:00</button></div>
+<div id="pop"></div>
+<script>
+var ST=[{"m": 0, "date": "1943–44", "cap": "L’Axe tient encore l’essentiel de l’Europe (Doc. 2)", "zoom": false, "html": "<div class=\"part\">Problématique<\/div>\n<h2>Comment les Alliés ont-ils mené l’offensive finale contre l’Allemagne à l’été 1944, et quelles en ont été les conséquences ?<\/h2>\n<ul><li><b>I.<\/b> Une offensive préparée et coordonnée<\/li><li><b>II.<\/b> Deux fronts, deux offensives (juin–août 1944)<\/li><li><b>III.<\/b> Les conséquences et le regard des historiens<\/li><\/ul>\n<p class=\"q\">Scrollez ou utilisez les flèches ↑ ↓ du clavier. Cliquez sur une pastille « Doc. » pour voir la source.<\/p>"}, {"m": 1, "date": "1 déc. 1943", "cap": "Téhéran : attaque de l’est, de l’ouest et du sud (Doc. 1)", "zoom": false, "html": "<div class=\"part\">I · La préparation<\/div>\n<h2>Téhéran : une stratégie commune<\/h2>\n<ul><li>Roosevelt, Staline et Churchill se réunissent à Téhéran <button class=\"doc\" data-d=\"1\">Doc. 1<\/button><\/li>\n<li>Plans tracés « de concert », <b>synchronisation<\/b> des opérations de l’<b>est, de l’ouest et du sud<\/b> <button class=\"doc\" data-d=\"1\">Doc. 1<\/button><\/li>\n<li>Objectif : détruire armées, sous-marins et usines allemandes (terre, mer, air) <button class=\"doc\" data-d=\"1\">Doc. 1<\/button><\/li><\/ul>"}, {"m": 2, "date": "Juin 1944", "cap": "Deux fronts avant l’été 1944 (Doc. 2)", "zoom": false, "html": "<div class=\"part\">I · La préparation<\/div>\n<h2>L’Allemagne face à deux fronts<\/h2>\n<ul><li><b>Front de l’Est<\/b> : l’Armée rouge de Leningrad à la mer Noire <button class=\"doc\" data-d=\"2\">Doc. 2<\/button><\/li>\n\n<li><b>Front de l’Ouest<\/b> : à ouvrir, avec l’opération <b>Neptune<\/b> (débarquement) dans l’opération <b>Overlord<\/b> (libération de la France) <button class=\"doc\" data-d=\"4\">Doc. 4<\/button><\/li><\/ul>"}, {"m": 3, "date": "6 juin 1944", "cap": "Opération Neptune : 7 000 navires, 12 000 avions, 5 plages (Doc. 3)", "zoom": true, "html": "<div class=\"part\">II · Front de l’Ouest<\/div>\n<h2>Le D-Day : 6 juin 1944<\/h2>\n<div class=\"big\"><div><span class=\"cnt\" data-to=\"140000\">0<\/span><small>Alliés<\/small><\/div><div><span class=\"cnt\" data-to=\"50000\">0<\/span><small>Allemands<\/small><\/div><\/div>\n<ul><li>7 000 navires, 12 000 avions, 8 000 parachutistes <button class=\"doc\" data-d=\"3\">Doc. 3<\/button><\/li><li>Parachutages, puis 5 plages d’ouest en est : Utah, Omaha, Gold, Juno, Sword <button class=\"doc\" data-d=\"3\">Doc. 3<\/button><\/li><\/ul>\n"}, {"m": 3, "date": "6 juin 1944", "cap": "Omaha : la première vague (Doc. 4)", "zoom": true, "html": "<div class=\"part\">II · Front de l’Ouest<\/div>\n<h2>Omaha : la réalité du combat<\/h2>\n<p class=\"q\">Témoignage de Huston Riley, 1re division d’infanterie <button class=\"doc\" data-d=\"4\">Doc. 4<\/button><\/p>\n<ul><li>Mer agitée, barge arrêtée à 100 m du rivage, rampe ouverte sous le feu <button class=\"doc\" data-d=\"4\">Doc. 4<\/button><\/li>\n<li>Blessé à l’épaule ; « les trois quarts » de sa compagnie ne sont jamais arrivés <button class=\"doc\" data-d=\"4\">Doc. 4<\/button><\/li>\n<li>Sortie de la plage vers 15–16 h, avec l’arrivée des <b>chars<\/b> <button class=\"doc\" data-d=\"4\">Doc. 4<\/button><\/li><\/ul>"}, {"m": 4, "date": "Juin 1944", "cap": "Bagration : l’Armée rouge attaque vers Minsk (Doc. 2, 5)", "zoom": false, "html": "<div class=\"part\">II · Front de l’Est<\/div>\n<h2>L’opération Bagration<\/h2>\n<ul><li>Offensive soviétique vers <b>Minsk<\/b>, Riga et Varsovie <button class=\"doc\" data-d=\"2\">Doc. 2<\/button><\/li>\n<li>Lancée à la demande des Anglo-Américains pour coordonner avec le D-Day <button class=\"doc\" data-d=\"5\">Doc. 5<\/button><\/li>\n<li>Mais effets limités : l’Allemagne n’a <b>pas dégarni<\/b> son front ouest ; <b>défiance de Staline<\/b> envers l’Occident <button class=\"doc\" data-d=\"5\">Doc. 5<\/button><\/li>\n<\/ul>"}, {"m": 5, "date": "Juil.–août 1944", "cap": "Caen bloquée, puis percée vers Avranches (Doc. 5)", "zoom": false, "html": "<div class=\"part\">II · Front de l’Ouest<\/div>\n<h2>Une campagne difficile, puis la percée<\/h2>\n<ul><li><b>Caen<\/b> : Montgomery échoue malgré de coûteuses offensives <button class=\"doc\" data-d=\"5\">Doc. 5<\/button><\/li>\n<li>Début de campagne : « guerre d’Indiens » (Bradley) <button class=\"doc\" data-d=\"5\">Doc. 5<\/button><\/li>\n<li>Les Alliés changent de plan : attaque à l’ouest, vers <b>Avranches<\/b> <button class=\"doc\" data-d=\"5\">Doc. 5<\/button><\/li>\n<li>Rapport de forces : renforts par la flotte, <b>blindés et aviation<\/b> décisifs en août <button class=\"doc\" data-d=\"5\">Doc. 5<\/button><\/li>\n<\/ul>"}, {"m": 7, "date": "25 août 1944", "cap": "Les fronts en juillet 1944 : l’Allemagne en tenaille (Doc. 2)", "zoom": false, "html": "<div class=\"part\">III · Conséquences<\/div>\n<h2>Un Reich pris en tenaille<\/h2>\n<ul><li>Fronts de juillet 1944 : l’Est avance vers Varsovie, l’Ouest s’élargit en Normandie <button class=\"doc\" data-d=\"2\">Doc. 2<\/button><\/li>\n<li>Supériorité alliée consolidée (hommes, matériel) face à une Allemagne affaiblie <button class=\"doc\" data-d=\"5\">Doc. 5<\/button><\/li>\n<li>Libération de <b>Paris<\/b> le 25 août 1944<\/li><\/ul>"}, {"m": 7, "date": "Bilan", "cap": "La tenaille se referme sur le Reich (Doc. 2, 5)", "zoom": false, "html": "<div class=\"part\">III · Regards d’historiens<\/div>\n<h2>Un D-Day moins triomphaliste<\/h2>\n<ul><li>Les Occidentaux ont voulu rééquilibrer <b>Stalingrad<\/b> ; la Russie rappelle que la guerre a été gagnée « à l’Est » <button class=\"doc\" data-d=\"5\">Doc. 5<\/button><\/li>\n<li>Mémoire : du <b>héros<\/b> à la <b>victime<\/b> <button class=\"doc\" data-d=\"5\">Doc. 5<\/button><\/li>\n<li><i>Le Jour le plus long<\/i> (épique) vs <i>Soldat Ryan<\/i> (brutal) <button class=\"doc\" data-d=\"5\">Doc. 5<\/button><\/li>\n<li><b>Conclusion<\/b> : deux offensives peu coordonnées mais convergentes, qui ont placé l’Allemagne en tenaille <button class=\"doc\" data-d=\"2\">Doc. 2<\/button><button class=\"doc\" data-d=\"5\">Doc. 5<\/button><\/li><\/ul>"}];
+var LB=["Intro","Téhéran","Juin 44","6 juin","Omaha","Bagration","Caen","Tenaille","Bilan"];
+var GL=[["Overlord","Nom de code de l’ensemble de l’opération de libération de la France, dont fait partie le débarquement (Doc. 4)."],["Neptune","Nom de code de l’assaut amphibie du 6 juin 1944 en Normandie (Doc. 4)."],["Bagration","Offensive soviétique de juin 1944 à l’Est, vers Minsk, Riga et Varsovie (Doc. 2, 5)."],["synchronisation","Déclenchement coordonné des offensives de l’est, de l’ouest et du sud, décidé à Téhéran (Doc. 1)."],["fronts?","Ligne où s’affrontent deux armées. Ici : front de l’Ouest (Normandie) et front de l’Est (Doc. 2)."],["guerre d’Indiens","Expression du général Bradley (Doc. 5) pour les premières semaines de la campagne, où blindés et aviation ont peu joué."]];
+var SRC={1:"Doc. 1 : Roosevelt, Staline, Churchill, Déclaration de Téhéran, 1er décembre 1943.",2:"Doc. 2 : « Les fronts européens en juillet 1944 », J.-M. Vidal, manuel d’Histoire de Tale, Magnard, 2020, p. 82.",3:"Doc. 3 : « Le D-Day : 6 juin 1944 », G. Le Quintrec, manuel d’Histoire de Tale, Nathan, 2020, p. 92.",4:"Doc. 4 : témoignage de Huston Riley, soldat américain, Opération Neptune, recueilli par Eric Leiser, Slate, juin 2014.",5:"Doc. 5 : Olivier Wieviorka, « Le débarquement est aujourd’hui présenté sous un jour moins triomphaliste », Le Monde, 5 juin 2009."};
+var P=function(a){return((a[0]+12)*10.2).toFixed(1)+","+((70-a[1])*11.5).toFixed(1)};
+function D(p){return"M"+p.map(P).join("L")+"Z"}
+var MAIN=[[-9.5,37],[-9.5,42],[-8.8,43.5],[-2,43.5],[-1.5,46],[-4.5,48.4],[-1.5,48.7],[-1.5,49.7],[1.5,50.2],[2.5,51.1],[4,51.9],[5,53.3],[7,53.5],[8.5,54],[8.6,55.5],[8.2,57],[10.5,57.7],[10.5,56],[10,54.8],[11,54],[14,54],[18,54.8],[21,55],[21,57],[24,57.5],[24,59.4],[28,59.5],[30,60.2],[46,60.2],[46,45],[38,45],[36,45.3],[33,45.3],[31,46.5],[29.7,45.3],[28.7,43.5],[28,41.9],[26,41],[23.5,40.7],[23.5,38],[22,36.5],[21,38.5],[19.5,41.8],[19,42.4],[16,43.5],[13.7,45.2],[12.3,45.3],[12.5,44],[14,42],[16.5,41.2],[18.5,40.2],[17,39],[16.5,38.5],[15.7,38],[16,40],[14,40.8],[12.5,41.5],[10.5,43],[8.8,44.3],[7.5,43.8],[4,43.5],[3,42.5],[3,41.8],[0.5,40.5],[-0.5,38.5],[-2,36.7],[-5.3,36],[-7,36.8]];
+var SC=[[5,58.5],[5,62],[10,64],[14,67.5],[20,70],[28,71],[30,69.5],[30,60.5],[25,60],[22.5,60],[21,61],[25,65],[22,65.8],[17.5,62.5],[19,60],[17.5,59],[16.5,57],[14,55.5],[12.5,56],[11.5,58.5],[8,58]];
+var UK=[[-5.7,50],[-3,50.6],[1.4,51.2],[1.7,52.7],[0,53.6],[-1.5,55],[-2,57.6],[-3.5,58.6],[-5,58.6],[-6,57],[-5,55.5],[-3,54.8],[-3,53.4],[-4.7,52.7],[-5.2,51.7],[-3.2,51.4],[-4.5,50.4]];
+var IRE=[[-10,52],[-6,52.2],[-6,54.5],[-8,55.2],[-10,54]];
+var IB=[[-9.5,37],[-9.5,42],[-8.8,43.5],[-2,43.5],[-1.8,43.2],[3,42.4],[3,41.8],[0.5,40.5],[-0.5,38.5],[-2,36.7],[-5.3,36],[-7,36.8]];
+var IT=[[10.3,43.2],[12.6,43.6],[13.7,42.8],[14,42],[16.5,41.2],[18.5,40.2],[17,39],[16.5,38.5],[15.7,38],[16,40],[14,40.8],[12.5,41.5],[10.5,43]];
+var CT=[["Londres",-0.1,51.5],["Paris",2.35,48.85],["Berlin",13.4,52.5],["Varsovie",21,52.2],["Minsk",27.5,53.9],["Moscou",37.6,55.75],["Leningrad",30.3,59.9]];
+var cs=CT.map(function(c){var p=P(c.slice(1)).split(",");return'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="2.6" fill="var(--ink)"/><text x="'+(+p[0]+5)+'" y="'+(+p[1]-4)+'">'+c[0]+'</text>'}).join("");
+var AR=function(f,d,c,w){return'<path class="arr" data-from="'+f+'" pathLength="1" d="'+d+'" stroke="var(--'+c+')" marker-end="url(#ah)"'+(w?' style="stroke-width:'+w+'"':'')+'/>'};
+document.getElementById("map").innerHTML='<defs><clipPath id="lc"><path d="'+D(MAIN)+'"/><path d="'+D(SC)+'"/></clipPath><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>'
++'<g fill="var(--land)" stroke="var(--line)" stroke-width="1.2"><path d="'+D(SC)+'"/><path d="'+D(UK)+'"/><path d="'+D(IRE)+'"/></g>'
++'<path d="'+D(MAIN)+'" fill="var(--axis)" fill-opacity=".6" stroke="var(--line)" stroke-width="1.2"/>'
++'<path d="'+D(IB)+'" fill="var(--land)" stroke="var(--line)" stroke-width="1.2"/>'
+
++'<g clip-path="url(#lc)"><path id="sov" fill="var(--sov)" fill-opacity=".5"/><path id="fl" fill="none" stroke="var(--sov)" stroke-width="2.5" stroke-dasharray="6 3"/></g>'
++'<ellipse id="bh" data-from="3" cx="127" cy="240" rx="58" ry="28" fill="var(--ally)" fill-opacity=".75" style="transform:scale(0);transform-origin:127px 240px;transition:transform 2s"/>'
++AR(3,"M112,203 Q110,218 115,234","ally",4)
++AR(4,"M440,192 Q410,186 372,186","sov")+AR(4,"M432,150 Q405,155 372,160","sov")+AR(5,"M372,188 Q352,196 338,204","sov")
++AR(5,"M116,242 L100,254","ally")+AR(6,"M124,242 L142,243","ally")+AR(7,"M150,243 Q205,222 250,204","ally",11)+AR(7,"M345,206 Q300,206 270,202","sov",11)+'<g data-from="7"><circle class="ring" cx="259" cy="201" r="7" fill="var(--acc)"/><text x="228" y="184" font-weight="700" style="font-size:14px">TENAILLE</text></g>'
++'<g font-size="10">'+cs+'</g>'
++'<g><text x="60" y="180">ROYAUME-UNI</text><text x="108" y="292">FRANCE</text><text x="70" y="352">ESPAGNE</text><text x="200" y="232">REICH</text><text x="296" y="224">POLOGNE</text><text x="520" y="110" font-weight="700">URSS</text><text x="250" y="90">SCANDINAVIE</text>'
++'<g data-from="3"><text x="30" y="262" font-weight="700">Normandie</text></g><g data-from="4"><text x="430" y="132" font-weight="700">BAGRATION</text></g><g data-from="3"><text x="28" y="212" font-weight="700">NEPTUNE</text></g></g>';
+var BX=[183,250,330,405,470],BY=[285,303,292,288,282],BN=[["UTAH","6h30","23 300"],["OMAHA","6h30","34 000"],["GOLD","7h30","25 000"],["JUNO","7h30","21 400"],["SWORD","7h30","28 850"]],zs="",zb="";
+BX.forEach(function(x,i){for(var j=0;j<3;j++){var x0=x-24+j*24;zs+='<g transform="translate('+x0+',112)"><g class="ship" style="--dx:'+(x-x0)+'px;--dy:'+(BY[i]-128)+'px;animation-delay:'+(j*2.3+i*.5)+'s"><path d="M-9,0 L9,0 L6,5 L-6,5Z" fill="var(--ally)" stroke="var(--ink)" stroke-width=".6"/><rect x="-2" y="-4" width="4" height="4" fill="var(--ink)"/></g></g>'}
+zb+='<g class="mk m'+(i+1)+'"><path class="flow" pathLength="1" d="M'+x+',150 L'+x+','+(BY[i]-10)+'"/><circle class="ring" cx="'+x+'" cy="'+BY[i]+'" r="6" fill="var(--acc)"/><circle cx="'+x+'" cy="'+BY[i]+'" r="6" fill="var(--acc)" stroke="var(--bg)" stroke-width="1.5"/><text x="'+x+'" y="'+(BY[i]+36)+'" text-anchor="middle" style="font-weight:700;font-size:11px">'+BN[i][0]+'</text><text x="'+x+'" y="'+(BY[i]+48)+'" text-anchor="middle">'+BN[i][1]+'</text><text x="'+x+'" y="'+(BY[i]+60)+'" text-anchor="middle">'+BN[i][2]+'</text></g>'});
+[[35,95,258],[70,130,262],[90,150,272],[380,440,312],[430,490,302],[460,520,292]].forEach(function(p,i){zs+='<g transform="translate('+p[0]+',100)"><g class="plane" style="--dx:'+(p[1]-p[0])+'px;--dy:'+(p[2]-100)+'px;animation-delay:'+(i*1.5)+'s"><path d="M0,8 L5,-6 L0,-2 L-5,-6Z" fill="var(--ink)"/></g></g><circle class="dp" cx="'+p[1]+'" cy="'+(p[2]+6)+'" r="2.5" fill="var(--ink)"/>'});
+[[230,215],[300,210],[380,208]].forEach(function(p,i){zs+='<circle class="ring" style="animation-delay:'+i*.6+'s" cx="'+p[0]+'" cy="'+p[1]+'" r="3" fill="var(--sov)"/>'});
+document.getElementById("zs").innerHTML=zs;document.getElementById("zb").innerHTML=zb;
+var L=[72,60,56,52,49,47,44],FA=[33,32,32,31,30,35,34],FB=[32,29,30,30,25,27,29],FC=[30,26,24.5,23.5,23,25,28],FD=[30,25,23,21.5,21.5,24,27],FS=[FA,FA,FB,FB,FC,FD,FD,FD],B=[0,0,0,.2,.3,.55,1,1],cf=FA.slice(),fr=0;
+function drawF(a){var p=[[46,72]].concat(L.map(function(l,i){return[a[i],l]})).concat([[46,44]]);document.getElementById("sov").setAttribute("d",D(p));document.getElementById("fl").setAttribute("d","M"+p.slice(1,-1).map(P).join("L"))}
+function toF(t){cancelAnimationFrame(fr);var s=cf.slice(),t0=null;(function f(n){if(!t0)t0=n;var p=Math.min((n-t0)/2200,1),e=p*(2-p);cf=s.map(function(v,i){return v+(t[i]-v)*e});drawF(cf);if(p<1)fr=requestAnimationFrame(f)})(performance.now())}
+drawF(FA);
+function setMap(m,s){
+document.querySelectorAll("[data-from]").forEach(function(e){e.classList.toggle("on",+e.dataset.from<=m)});
+toF(FS[m]);
+document.getElementById("bh").style.transform="scale("+B[m]+")";
+document.getElementById("date").textContent=s.dataset.date;
+document.getElementById("cap").textContent=s.dataset.cap;
+var z=s.dataset.zoom==="1";document.getElementById("zoom").classList.toggle("on",z);document.getElementById("map").classList.toggle("zin",z);document.querySelector(".leg").classList.toggle("hid",z);
+}
+
+var N=ST.length,cur=-1,card=document.getElementById("card"),rg=document.getElementById("rg"),tk=document.getElementById("ticks"),pop=document.getElementById("pop"),pt;
+tk.innerHTML=LB.map(function(l,i){return'<span data-i="'+i+'"><i>'+l+'</i></span>'}).join("");
+function show(t){pop.textContent=t;pop.className="show";clearTimeout(pt);pt=setTimeout(function(){pop.className=""},7000)}
+function count(el){var to=+el.dataset.to,t0=null;function f(t){if(!t0)t0=t;var p=Math.min((t-t0)/1500,1);el.textContent=Math.round(to*p).toLocaleString("fr-FR");if(p<1)requestAnimationFrame(f)}requestAnimationFrame(f)}
+function gloss(root){GL.forEach(function(g,k){var re=new RegExp("(?<![\\p{L}])"+g[0]+"(?![\\p{L}])","iu"),w=document.createTreeWalker(root,4),n;while(n=w.nextNode()){if(n.parentNode.closest("button,.g"))continue;var m=re.exec(n.nodeValue);if(m){var a=n.splitText(m.index),b=a.splitText(m[0].length),s=document.createElement("span");s.className="g";s.dataset.g=k;s.textContent=a.nodeValue;a.parentNode.replaceChild(s,a);break}}})}
+function go(i){i=Math.max(0,Math.min(N-1,i));if(i===cur)return;cur=i;rg.value=i;var s=ST[i];card.classList.add("sw");setTimeout(function(){card.innerHTML=s.html;gloss(card);card.scrollTop=0;card.classList.remove("sw");card.querySelectorAll(".cnt").forEach(count)},cur<0?0:220);setMap(s.m,{dataset:{date:s.date,cap:s.cap,zoom:s.zoom?"1":"0"}});tk.querySelectorAll("span").forEach(function(t){t.classList.toggle("on",+t.dataset.i===i)})}
+rg.oninput=function(){go(+rg.value)};document.getElementById("pv").onclick=function(){go(cur-1)};document.getElementById("nx").onclick=function(){go(cur+1)};
+tk.onclick=function(e){var t=e.target.closest("span");if(t)go(+t.dataset.i)};
+document.addEventListener("click",function(e){var b=e.target;if(b.dataset&&b.dataset.d)show(SRC[b.dataset.d]);else if(b.dataset&&b.dataset.g)show(GL[b.dataset.g][1]);else pop.className=""});
+document.addEventListener("keydown",function(e){var k=e.key;if(k==="ArrowRight"||k==="ArrowDown"||k===" "||k==="PageDown"){e.preventDefault();go(cur+1)}else if(k==="ArrowLeft"||k==="ArrowUp"||k==="PageUp"){e.preventDefault();go(cur-1)}});
+var tm=600,ti=null,ch=document.getElementById("chrono");
+function fmt(){var a=Math.abs(tm);ch.textContent=(tm<0?"+":"⏱ ")+Math.floor(a/60)+":"+("0"+a%60).slice(-2);ch.classList.toggle("warn",tm<60)}
+ch.onclick=function(){if(ti){clearInterval(ti);ti=null}else ti=setInterval(function(){tm--;fmt()},1000)};
+ch.ondblclick=function(){tm=600;fmt()};
+go(0);
+</script></body></html>
